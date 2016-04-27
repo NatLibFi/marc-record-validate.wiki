@@ -132,14 +132,13 @@ Use [validator-prototype.spec.js](https://github.com/NatLibFi/marc-record-valida
 ### Usage
 #### Print script usage instructions
 ```sh
-$ node_modules/marc-record-validate/bin/generate-validate-bundle 
+$ node_modules/marc-record-validate/bin/generate-validate-bundle
 USAGE: generate-validate-bundle [OPTIONS] <OUTPUT_FILE>
 
 Options:
-	-d, --directory	Directory where modules validator modules are found. Defaults to current working directory
+	-d, --directory	Directory where validator modules are found. Defaults to current working directory
 	-m, --mask	File mask used to find module files
 	-h, --header	File to use as a header to the output module
-
 
 $
 ```
