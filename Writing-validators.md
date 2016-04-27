@@ -85,7 +85,7 @@ An optional function that can be used to fix warnings reported by the validate f
 
 ## Utilities
 
-The module [utils](https://github.com/NatLibFi/marc-record-validate/blob/master/lib/utils.js) provides functions to simplify writing validators. The object provided has two properties:
+[Utils](https://github.com/NatLibFi/marc-record-validate/blob/master/lib/utils.js) module provides functions to simplify writing validators. The object provided has two properties:
 
 ### validate
 These methods are used to create validate results. The object has the following methods which all take a single parameter *message*:
@@ -93,19 +93,63 @@ These methods are used to create validate results. The object has the following 
 - **info**: Create a info message
 - **warning**: Create a warning message
 - **error**: Create a error message
+
 ### fix
 These methods are used to modify the record and create fix results. The object has the following methods available:
-- **modifyLeader** *(record, leader)*: xxx
-- **addField** *(record, field)*: xxx
-- **removeField** *(record, field)*: xxx
-- **modifyFieldTag** *(field, tag)*: xxx
-- **modifyFieldValue** *(field, value)*: xxx
-- **addSubfield** *(field, subfield)*: xxx
-- **removeSubfield** *(field, subfield)*: xxx
-- **modifySubfieldCode** *(field, subfield, code)*: xxx
-- **modifySubfieldValue** *(field, subfield, value)*: xxx
+- **modifyLeader** *(record, leader)*
+- **addField** *(record, field)*
+- **removeField** *(record, field)*
+- **modifyFieldTag** *(field, tag)*
+- **modifyFieldValue** *(field, value)*
+- **addSubfield** *(field, subfield)*
+- **removeSubfield** *(field, subfield)*
+- **modifySubfieldCode** *(field, subfield, code)*
+- **modifySubfieldValue** *(field, subfield, value)*
+
+#### Example
+```js
+return {
+  validate: function(record)
+  {
+    return getFields(record).map(function(field) {
+      return [utils.validate.warning('foobar')];
+    });
+  },
+  fix: function(record)
+  {
+    return getFields(record).map(function(field) {
+      return [utils.fix.modifyFieldValue(field, 'foobar')];
+    });
+  }
+};
+```
 
 ## Unit tests
 Use [validator-prototype.spec.js](https://github.com/NatLibFi/marc-record-validate/blob/master/test/validator-prototype.spec.js) for reference when writing unit tests for validators.
 ## Generating a factory module
-TODO
+[generate-validate-bundle](https://github.com/NatLibFi/marc-record-validate/blob/master/bin/generate-validate-bundle) script helps creating a factory module that contains all validator modules from a certain directory.
+
+### Usage
+#### Print script usage instructions
+```sh
+$ node_modules/marc-record-validate/bin/generate-validate-bundle 
+USAGE: generate-validate-bundle [OPTIONS] <OUTPUT_FILE>
+
+Options:
+	-d, --directory	Directory where modules validator modules are found. Defaults to current working directory
+	-m, --mask	File mask used to find module files
+	-h, --header	File to use as a header to the output module
+
+
+$
+```
+#### Generate the bundle
+```sh
+$ node_modules/marc-record-validate/generate-validate-bundle -d lib/validators lib/validate.js
+```
+#### Use the bundle
+```js
+var validate = require('./validate')(config);
+
+console.log(validate(record));
+```
