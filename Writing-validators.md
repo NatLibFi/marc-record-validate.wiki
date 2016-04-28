@@ -10,7 +10,10 @@ Validator is an object that has two properties:
 ### factory
 (*function*) Function used to create the validator object. Can take a simple implementation-specific parameter.
 
+***
+
 The factory function will create an object with the following properties:
+
 ### validate
 A function called on a record to check whether it is valid as defined by the validator. The function receives a single parameter, **record**, which is an instance of [marc-record-js](https://github.com/petuomin/marc-record-js). The function must return results as an object specified by the [schema](https://github.com/NatLibFi/marc-record-validate/blob/master/resources/validate-results-schema.json). Off all the messages supported by schema only the *error* and *warning* messages have actual functionality. Warning messages indicate that the record is invalid but can be fixed by the validator. Error messages indicate problems with the record that cannot be fixed by the validator.
 
@@ -149,7 +152,7 @@ return {
 ```
 
 ## Unit tests
-Use [validator-prototype.spec.js](https://github.com/NatLibFi/marc-record-validate/blob/master/test/validator-prototype.spec.js) as base for validator unit tests. The test specification should include all the tests in the prototype + tests for specific features.
+Use [validator-prototype.spec.js](https://github.com/NatLibFi/marc-record-validate/blob/master/test/validator-prototype.spec.js) as base for validator unit tests. Test specifications should include all the tests in the prototype + tests for specific features.
 ## Generating a factory module
 [generate-validate-bundle](https://github.com/NatLibFi/marc-record-validate/blob/master/bin/generate-validate-bundle) script helps creating a factory module that contains all validator modules from a certain directory.
 
