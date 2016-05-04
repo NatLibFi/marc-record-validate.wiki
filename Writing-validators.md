@@ -126,6 +126,7 @@ These methods are used to modify the record and create fix results. The object h
 - **removeSubfield** *(field, subfield)*
 - **modifySubfieldCode** *(field, subfield, code)*
 - **modifySubfieldValue** *(field, subfield, value)*
+- **modifySubfields** *(field, modifyCallback)*
 
 #### Example
 ```js
