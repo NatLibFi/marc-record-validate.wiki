@@ -15,7 +15,7 @@ Validator is an object that has two properties:
 The factory function will create an object with the following properties:
 
 ### validate
-A function called on a record to check whether it is valid as defined by the validator. The function receives a single parameter, **record**, which is an instance of [marc-record-js](https://github.com/petuomin/marc-record-js). The function must return results as an object specified by the [schema](https://github.com/NatLibFi/marc-record-validate/blob/master/resources/validate-results-schema.json). Off all the messages supported by schema only the *error* and *warning* messages have actual functionality. Warning messages indicate that the record is invalid but can be fixed by the validator. Error messages indicate problems with the record that cannot be fixed by the validator.
+A function called on a record to check whether it is valid as defined by the validator. The function receives a single parameter, **record**, which is an instance of [marc-record-js](https://github.com/petuomin/marc-record-js). The function must return a Promise which resolves with results as an object specified by the [schema](https://github.com/NatLibFi/marc-record-validate/blob/master/resources/validate-results-schema.json). Off all the messages supported by schema only the *error* and *warning* messages have actual functionality. Warning messages indicate that the record is invalid but can be fixed by the validator. Error messages indicate problems with the record that cannot be fixed by the validator.
 
 The following pattern can be used to iterate through each field:
 ```js
@@ -32,19 +32,19 @@ return {
     return {
       validate: function(record)
       {
-        return getFields(record).map(function(field) {
+        return Promise.resolve(getFields(record).map(function(field) {
           /**
            * @internal Check field validity somehow and return results
            **/
-        });
+        }));
       },
       fix: function(record)
       {
-        return getFields(record).map(function(field) {
+        return Promise.resolve(getFields(record).map(function(field) {
           /**
            * @internal Fix the field and return results
            **/
-        });
+        }));
       }
     };
   }
@@ -76,7 +76,7 @@ return {
            **/
         }
 
-        return results;
+        return Promise.resolve(results);
 
       },
       fix: function(record)
@@ -90,15 +90,67 @@ return {
            **/
         }
 
-        return results;
+        return Promise.resolve(results);
 
       }
     }
   }
 };
 ```
+
+Asynchronous validation is also possible because the method must return a Promise:
+```js
+function doAsyncFieldValidation(field)
+{
+  /**
+   * @internal Do something here and return a Promise
+   **/
+}
+
+function isInvalid(fields, results)
+{
+
+  var field = fields.shift();
+
+  results = results ? results : [];
+
+  if (!field) {
+    return Promise.resolve(results);
+  } else {
+
+    /**
+     * @internal Check if field is invalid and push to results
+     **/
+    return doAsyncFieldValidation(field).then(function(valid) {
+
+      if (valid) {
+        results.push(utils.validate.warning('foobar', field));
+      }
+
+      return isInvalid(fields, results);
+
+    });
+
+  }
+
+}
+
+return {
+  name: 'foobar',
+  factory: function()
+  {
+    return {  
+      validate: function(record)
+      {
+        return getFields(record.fields);
+      }
+    };
+  }
+};
+```
+
 ### fix
-An optional function that can be used to fix warnings reported by the validate function. Has the record as the only parameter and must return an object specified by the [schema](https://github.com/NatLibFi/marc-record-validate/blob/master/resources/fix-results-schema.json). The method is assumed to modify invalid fields in the record object.
+An optional function that can be used to fix warnings reported by the validate function. Has the record as the only parameter and must return a Promise with resolves with an object specified by the [schema](https://github.com/NatLibFi/marc-record-validate/blob/master/resources/fix-results-schema.json). The method is assumed to modify invalid fields in the record object.
 
 ## Utilities
 
@@ -137,15 +189,15 @@ return {
     return {
       validate: function(record)
       {
-        return getFields(record).map(function(field) {
+        return Promise.resolve(getFields(record).map(function(field) {
           return [utils.validate.warning('foobar')];
-        });
+        }));
       },
       fix: function(record)
       {
-        return getFields(record).map(function(field) {
+        return Promise.resolve(getFields(record).map(function(field) {
           return [utils.fix.modifyFieldValue(field, 'foobar')];
-        });
+        }));
       }
     };
   }
@@ -178,5 +230,7 @@ $ node_modules/marc-record-validate/generate-validate-bundle -d lib/validators l
 ```js
 var validate = require('./validate')(config);
 
-console.log(validate(record));
+validate(record).then(function(results) {
+  console.log(results);
+});
 ```
