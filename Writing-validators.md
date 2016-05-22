@@ -174,6 +174,7 @@ These methods are used to modify the record and create fix results. The object h
 - **removeField** *(record, field)*
 - **modifyFieldTag** *(field, tag)*
 - **modifyFieldValue** *(field, value)*
+- **modifyFieldIndicator** *(field, indicator_number, value)*
 - **addSubfield** *(field, subfield)*
 - **removeSubfield** *(field, subfield)*
 - **modifySubfieldCode** *(field, subfield, code)*
